@@ -71,4 +71,10 @@
 	  <ProjectReference Include="..\MauiPickerBug.Api\MauiPickerBug.Api.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <MauiXaml Update="PickerContentView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	</ItemGroup>
+
 </Project>

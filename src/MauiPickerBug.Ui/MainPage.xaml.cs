@@ -1,24 +1,17 @@
-﻿namespace MauiPickerBug.Ui;
+﻿using MauiPickerBug.Api;
+
+namespace MauiPickerBug.Ui;
 
 public partial class MainPage : ContentPage
 {
-	int count = 0;
-
+	private MainViewModel _ViewModel = new MainViewModel();
+	
 	public MainPage()
 	{
 		InitializeComponent();
+
+		BindingContext = _ViewModel;
 	}
 
-	private void OnCounterClicked(object sender, EventArgs e)
-	{
-		count++;
-
-		if (count == 1)
-			CounterBtn.Text = $"Clicked {count} time";
-		else
-			CounterBtn.Text = $"Clicked {count} times";
-
-		SemanticScreenReader.Announce(CounterBtn.Text);
-	}
 }
 
