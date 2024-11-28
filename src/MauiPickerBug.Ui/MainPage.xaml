@@ -13,15 +13,30 @@
             Spacing="25">
             <Label
                 Text="Picker Without Preassigned Selection"
-                FontSize="30" />
+                 />
             <local:PickerContentView BindingContext="{Binding PickerWithoutPreAssignedSelection}" />
 
             <Line Margin="4" />
 
             <Label
                 Text="Picker With Preassigned Selection"
-                FontSize="30" />
+                />
             <local:PickerContentView BindingContext="{Binding PickerWithPreAssignedSelection}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Item List"
+                 />
+            <local:ItemListContentView BindingContext="{Binding ItemList}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Selected Item"
+                 />
+            <local:ItemDetailContentView 
+                BindingContext="{Binding ItemList.SelectedItem}" />
         </VerticalStackLayout>
     </ScrollView>
 

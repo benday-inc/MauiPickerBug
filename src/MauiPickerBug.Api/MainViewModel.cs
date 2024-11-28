@@ -9,12 +9,20 @@ public class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         var viewModelWithoutSelection = new PickerViewModel();
-        Populate(viewModelWithoutSelection);
+        viewModelWithoutSelection.Populate();
         _PickerWithoutPreAssignedSelection = viewModelWithoutSelection;
 
         var viewModelWithSelection = new PickerViewModel();
-        Populate(viewModelWithSelection, 2);
+        viewModelWithSelection.Populate(2);
         _PickerWithPreAssignedSelection = viewModelWithSelection;
+
+        var tempItemList = new ItemListViewModel();
+        tempItemList.Add("Item -1");
+        tempItemList.Add("Item 0");
+        tempItemList.Add("Item 1", 1);
+        tempItemList.Add("Item 2", 2);
+        tempItemList.Add("Item 3", 3);
+        ItemList = tempItemList;
     }
 
     private PickerViewModel _PickerWithoutPreAssignedSelection;
@@ -45,22 +53,19 @@ public class MainViewModel : ViewModelBase
         }
     }
 
-    private void Populate(PickerViewModel populateThis, int selectedItem = -1)
+    private ItemListViewModel _ItemListViewModel;
+    public ItemListViewModel ItemList
     {
-        for (int i = 1; i < 10; i++)
+        get
         {
-            var item = new ItemViewModel()
-            {
-                Text = $"Item {i} Text",
-                Value = $"Item {i} Value"
-            };
-
-            populateThis.Items.Add(item);
-
-            if (selectedItem != -1 && selectedItem == i)
-            {
-                populateThis.SelectedItem = item;
-            }
-        }        
+            return _ItemListViewModel;
+        }
+        set
+        {
+            _ItemListViewModel = value;
+            RaisePropertyChanged(nameof(ItemListViewModel));
+        }
     }
+
+
 }

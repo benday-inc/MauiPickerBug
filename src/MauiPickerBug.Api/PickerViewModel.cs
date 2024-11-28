@@ -5,10 +5,10 @@ namespace MauiPickerBug.Api;
 
 public class PickerViewModel : ViewModelBase
 {
-    public ObservableCollection<ItemViewModel> Items { get; set; } = new();
+    public ObservableCollection<PickerItemViewModel> Items { get; set; } = new();
 
-    private ItemViewModel? _selectedItem;
-    public ItemViewModel? SelectedItem
+    private PickerItemViewModel? _selectedItem;
+    public PickerItemViewModel? SelectedItem
     {
         get
         {
@@ -20,4 +20,25 @@ public class PickerViewModel : ViewModelBase
             RaisePropertyChanged(nameof(SelectedItem));
         }
     }
+
+    public void Populate(int selectedItem = -1)
+    {
+        for (int i = 1; i < 10; i++)
+        {
+            var item = new PickerItemViewModel()
+            {
+                Text = $"Picker Item {i} Text",
+                Value = $"Picker Item {i} Value"
+            };
+
+            Items.Add(item);
+
+            if (selectedItem != -1 && selectedItem == i)
+            {
+                SelectedItem = item;
+            }
+        }
+    }
 }
+
+
