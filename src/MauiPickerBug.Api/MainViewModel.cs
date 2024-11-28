@@ -8,36 +8,59 @@ public class MainViewModel : ViewModelBase
 {
     public MainViewModel()
     {
-        var temp = new PickerViewModel();
+        var viewModelWithoutSelection = new PickerViewModel();
+        Populate(viewModelWithoutSelection);
+        _PickerWithoutPreAssignedSelection = viewModelWithoutSelection;
 
-        Populate(temp);
-
-        _PickerViewModelInstance = temp;
+        var viewModelWithSelection = new PickerViewModel();
+        Populate(viewModelWithSelection, 2);
+        _PickerWithPreAssignedSelection = viewModelWithSelection;
     }
 
-    private PickerViewModel _PickerViewModelInstance;
-    public PickerViewModel PickerViewModelInstance
+    private PickerViewModel _PickerWithoutPreAssignedSelection;
+    public PickerViewModel PickerWithoutPreAssignedSelection
     {
         get
         {
-            return _PickerViewModelInstance;
+            return _PickerWithoutPreAssignedSelection;
         }
         set
         {
-            _PickerViewModelInstance = value;
-            RaisePropertyChanged(nameof(PickerViewModelInstance));
+            _PickerWithoutPreAssignedSelection = value;
+            RaisePropertyChanged(nameof(PickerWithoutPreAssignedSelection));
         }
     }
 
-    private void Populate(PickerViewModel populateThis)
+    private PickerViewModel _PickerWithPreAssignedSelection;
+    public PickerViewModel PickerWithPreAssignedSelection
+    {
+        get
+        {
+            return _PickerWithPreAssignedSelection;
+        }
+        set
+        {
+            _PickerWithPreAssignedSelection = value;
+            RaisePropertyChanged(nameof(PickerWithPreAssignedSelection));
+        }
+    }
+
+    private void Populate(PickerViewModel populateThis, int selectedItem = -1)
     {
         for (int i = 1; i < 10; i++)
         {
-            populateThis.Items.Add(new ItemViewModel()
+            var item = new ItemViewModel()
             {
                 Text = $"Item {i} Text",
                 Value = $"Item {i} Value"
-            });
+            };
+
+            populateThis.Items.Add(item);
+
+            if (selectedItem != -1 && selectedItem == i)
+            {
+                populateThis.SelectedItem = item;
+            }
         }        
     }
 }

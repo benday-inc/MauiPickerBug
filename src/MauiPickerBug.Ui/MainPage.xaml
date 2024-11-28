@@ -8,9 +8,20 @@
 
     <ScrollView>
         <VerticalStackLayout
+            MaximumWidthRequest="450"
             Padding="30,0"
             Spacing="25">
-            <local:PickerContentView BindingContext="{Binding PickerViewModelInstance}" />
+            <Label
+                Text="Picker Without Preassigned Selection"
+                FontSize="30" />
+            <local:PickerContentView BindingContext="{Binding PickerWithoutPreAssignedSelection}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Picker With Preassigned Selection"
+                FontSize="30" />
+            <local:PickerContentView BindingContext="{Binding PickerWithPreAssignedSelection}" />
         </VerticalStackLayout>
     </ScrollView>
 
