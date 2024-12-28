@@ -32,7 +32,7 @@ public class PickerViewModel : ViewModelBase
             }
 
             _selectedItem = value;
-            RaisePropertyChanged(nameof(SelectedItem));
+            RaisePropertyChanged(nameof(PickerViewModel.SelectedItem));
 
             System.Diagnostics.Debug.WriteLine($"PickerViewModel - {_Id}: SelectedItem change done");
         }

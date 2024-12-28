@@ -5,6 +5,13 @@ namespace MauiPickerBug.Api;
 
 public class ItemViewModel : ViewModelBase
 {
+    public ItemViewModel()
+    {
+        _PickerViewModelInstance = new PickerViewModel();
+
+        _PickerViewModelInstance.PropertyChanged += Value_PropertyChanged;
+    }
+
     public string DisplayText
     {
         get
@@ -35,7 +42,7 @@ public class ItemViewModel : ViewModelBase
         }
     }
 
-    private PickerViewModel _PickerViewModelInstance = new();
+    private PickerViewModel _PickerViewModelInstance;
     public PickerViewModel PickerViewModelInstance
     {
         get
@@ -46,6 +53,19 @@ public class ItemViewModel : ViewModelBase
         {
             _PickerViewModelInstance = value;
             RaisePropertyChanged(nameof(PickerViewModelInstance));
+            RaisePropertyChanged(nameof(DisplayText));
+
+            if (_PickerViewModelInstance != null)
+            {
+                _PickerViewModelInstance.PropertyChanged += Value_PropertyChanged;
+            }
+        }
+    }
+
+    private void Value_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PickerViewModel.SelectedItem))
+        {
             RaisePropertyChanged(nameof(DisplayText));
         }
     }

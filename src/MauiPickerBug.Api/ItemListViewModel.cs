@@ -25,6 +25,7 @@ public class ItemListViewModel : ViewModelBase
         }
         set
         {
+            /*
             if (value == null)
             {
                 Debug.WriteLine($"ItemListViewModel {_Id}: SelectedItem set to null");
@@ -37,6 +38,7 @@ public class ItemListViewModel : ViewModelBase
             {
                 Debug.WriteLine($"ItemListViewModel {_Id}: SelectedItem set to different value " + value);
             }
+            */
 
             _SelectedItem = value;
             RaisePropertyChanged(nameof(SelectedItem));

@@ -29,7 +29,7 @@
                         x:DataType="vm:PickerViewModel"
                         BindingContext="{Binding PickerViewModelInstance}"
             ItemsSource="{Binding Items}"
-                            SelectedItem="{Binding SelectedItem}"  />
+                            SelectedItem="{Binding SelectedItem, Mode=TwoWay}"  />
 
     </VerticalStackLayout>
 </ContentView>
