@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiPickerBug.Ui.ItemDetailContentView"
              xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
+             xmlns:local="clr-namespace:MauiPickerBug.Ui"
              x:DataType="vm:ItemViewModel">
     <VerticalStackLayout>
         <Label Text="Display Text"></Label>
@@ -15,12 +16,20 @@
         <Line></Line>
 
         <Label Text="Picker"></Label>
-        <Picker             
+        
+        <!--<Picker             
             x:DataType="vm:PickerViewModel"
             BindingContext="{Binding PickerViewModelInstance}"
             ItemsSource="{Binding Items}"
                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                ItemDisplayBinding="{Binding Text}"></Picker>
+                ItemDisplayBinding="{Binding Text}"></Picker>-->
+
+
+        <local:CustomPicker 
+                        x:DataType="vm:PickerViewModel"
+                        BindingContext="{Binding PickerViewModelInstance}"
+            ItemsSource="{Binding Items}"
+                            SelectedItem="{Binding SelectedItem}"  />
 
     </VerticalStackLayout>
 </ContentView>
