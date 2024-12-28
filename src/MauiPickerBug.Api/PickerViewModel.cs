@@ -7,6 +7,8 @@ public class PickerViewModel : ViewModelBase
 {
     public ObservableCollection<PickerItemViewModel> Items { get; set; } = new();
 
+    private readonly string _Id = Guid.NewGuid().ToString();
+
     private PickerItemViewModel? _selectedItem;
     public PickerItemViewModel? SelectedItem
     {
@@ -16,6 +18,19 @@ public class PickerViewModel : ViewModelBase
         }
         set
         {
+            if (value == null)
+            {
+                System.Diagnostics.Debug.WriteLine($"PickerViewModel - {_Id}: SelectedItem set to null");
+            }
+            else if (value == _selectedItem)
+            {
+                System.Diagnostics.Debug.WriteLine($"PickerViewModel - {_Id}: SelectedItem set to same value");
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"PickerViewModel - {_Id}: SelectedItem set to different " + value);
+            }
+
             _selectedItem = value;
             RaisePropertyChanged(nameof(SelectedItem));
         }

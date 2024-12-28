@@ -7,7 +7,7 @@
         <Picker
             x:DataType="vm:PickerViewModel"
             ItemsSource="{Binding Items}"
-            SelectedItem="{Binding SelectedItem}"
-            ItemDisplayBinding="{Binding Text}"></Picker>
+            ItemDisplayBinding="{Binding Text}"
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}"></Picker>
     </VerticalStackLayout>
 </ContentView>
