@@ -40,6 +40,8 @@ public class ItemListViewModel : ViewModelBase
 
             _SelectedItem = value;
             RaisePropertyChanged(nameof(SelectedItem));
+
+            Debug.WriteLine($"ItemListViewModel {_Id}: SelectedItem change done");
         }
     }
     public void Add(string editableText, int selectedPickerItem = -1)
