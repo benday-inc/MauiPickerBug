@@ -4,19 +4,17 @@
              xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
              x:Class="MauiPickerBug.CustomPickerUi.ItemListContentView">
     <VerticalStackLayout>
-        <ListView Grid.Row="0"
+        <CollectionView
                 AutomationId="ItemList"
-                ItemsSource="{Binding Items}" 
-                SelectedItem="{Binding SelectedItem}">
-            <ListView.ItemTemplate>
-                <DataTemplate>
-                    <ViewCell>
-                        <Label 
-                            x:DataType="vm:ItemViewModel"
-                                Text="{Binding DisplayText}" />
-                    </ViewCell>
+                ItemsSource="{Binding Items}"
+                SelectionMode="Single"
+                SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ItemViewModel">
+                    <Label Padding="0,12"
+                           Text="{Binding DisplayText}" />
                 </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
     </VerticalStackLayout>
 </ContentView>
