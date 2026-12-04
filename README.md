@@ -166,6 +166,7 @@ dotnet build src/MauiPickerBug.CustomPickerUi -f net11.0-windows10.0.19041.0
 src\MauiPickerBug.Ui\bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiPickerBug.Ui.exe
 src\MauiPickerBug.CustomPickerUi\bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiPickerBug.CustomPickerUi.exe
 ```
+`dotnet build MauiPickerBug.sln` also works on Windows if the `maccatalyst` workload is installed, because the solution build includes the `net11.0-maccatalyst` targets.
 
 ### Unit tests
 These run on macOS and Windows:
