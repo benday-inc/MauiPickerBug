@@ -1,17 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <!-- Override to check other MAUI releases, e.g. dotnet test -p:MauiVersion=10.0.130 -->
+    <MauiVersion Condition="'$(MauiVersion)' == ''">10.0.20</MauiVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Benday.Presentation" Version="2.0.0" />
     <PackageReference Include="coverlet.collector" Version="6.0.2" />
     <PackageReference Include="FluentAssertions" Version="6.12.2" />
-    <PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.20" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
@@ -23,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MauiPickerBug.Api\MauiPickerBug.Api.csproj" />
+    <ProjectReference Include="..\..\src\MauiPickerBug.Controls\MauiPickerBug.Controls.csproj" />
   </ItemGroup>
 
 </Project>

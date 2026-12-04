@@ -8,7 +8,7 @@
     Title="MauiPickerBug.Ui">
 
     <ShellContent
-        Title="Home"
+        Title="MAUI Picker (bug repro)"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 

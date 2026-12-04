@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Workaround for the MAUI Picker bug (dotnet/maui#26532): a simple picker built from a
+    Button + CollectionView. Its ItemsSource and SelectedItem are plain bindable properties,
+    so changing the BindingContext never writes a null back into the previous/new view model.
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiPickerBug.Controls.CustomPicker"
+             x:Name="Root">
+    <VerticalStackLayout>
+        <Button x:Name="PickerButton"
+                AutomationId="CustomPickerButton"
+                Text="{Binding SelectedItem, Source={x:Reference Root}, TargetNullValue='(no selection)'}"
+                Clicked="OnPickerButtonClicked" />
+
+        <CollectionView x:Name="Dropdown"
+                        AutomationId="CustomPickerDropdown"
+                        IsVisible="False"
+                        BackgroundColor="LightGray"
+                        ItemsSource="{Binding ItemsSource, Source={x:Reference Root}}"
+                        SelectionMode="Single"
+                        SelectionChanged="OnItemSelected">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Label Text="{Binding .}" Padding="10" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </VerticalStackLayout>
+</ContentView>

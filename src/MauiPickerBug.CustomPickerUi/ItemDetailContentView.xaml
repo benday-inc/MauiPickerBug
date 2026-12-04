@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiPickerBug.CustomPickerUi.ItemDetailContentView"
+             xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
+             xmlns:controls="clr-namespace:MauiPickerBug.Controls;assembly=MauiPickerBug.Controls"
+             x:DataType="vm:ItemViewModel">
+    <VerticalStackLayout>
+        <Label Text="Display Text"></Label>
+        <Label AutomationId="DetailDisplayText" Text="{Binding DisplayText}" />
+        <Line></Line>
+
+        <Label Text="Editable Text"></Label>
+        <Entry AutomationId="DetailEditableText" Text="{Binding EditableText}" />
+
+        <Line></Line>
+
+        <Label Text="Picker (CustomPicker workaround)"></Label>
+        <!-- Same bindings as the MAUI Picker in MauiPickerBug.Ui, but using CustomPicker,
+             which does not wipe SelectedItem when the BindingContext changes. -->
+        <controls:CustomPicker
+            AutomationId="DetailPicker"
+            x:DataType="vm:PickerViewModel"
+            BindingContext="{Binding PickerViewModelInstance}"
+            ItemsSource="{Binding Items}"
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
+
+    </VerticalStackLayout>
+</ContentView>

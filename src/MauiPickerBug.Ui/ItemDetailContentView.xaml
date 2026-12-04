@@ -6,16 +6,17 @@
              x:DataType="vm:ItemViewModel">
     <VerticalStackLayout>
         <Label Text="Display Text"></Label>
-        <Label Text="{Binding DisplayText}" />
+        <Label AutomationId="DetailDisplayText" Text="{Binding DisplayText}" />
         <Line></Line>
 
         <Label Text="Editable Text"></Label>
-        <Entry Text="{Binding EditableText}" />
+        <Entry AutomationId="DetailEditableText" Text="{Binding EditableText}" />
 
         <Line></Line>
 
         <Label Text="Picker"></Label>
-        <Picker             
+        <Picker
+            AutomationId="DetailPicker"
             x:DataType="vm:PickerViewModel"
             BindingContext="{Binding PickerViewModelInstance}"
             ItemsSource="{Binding Items}"

@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
+             x:Class="MauiPickerBug.CustomPickerUi.MainPage"
+             xmlns:local="clr-namespace:MauiPickerBug.CustomPickerUi"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout
+            MaximumWidthRequest="450"
+            Padding="30,0"
+            Spacing="25">
+            <Label
+                Text="Picker Without Preassigned Selection"
+                 />
+            <local:PickerContentView BindingContext="{Binding PickerWithoutPreAssignedSelection}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Picker With Preassigned Selection"
+                />
+            <local:PickerContentView BindingContext="{Binding PickerWithPreAssignedSelection}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Item List"
+                 />
+            <local:ItemListContentView BindingContext="{Binding ItemList}" />
+
+            <Line Margin="4" />
+
+            <Label
+                Text="Selected Item"
+                 />
+            <local:ItemDetailContentView 
+                BindingContext="{Binding ItemList.SelectedItem}" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

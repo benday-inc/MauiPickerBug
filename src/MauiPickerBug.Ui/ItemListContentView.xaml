@@ -5,6 +5,7 @@
              x:Class="MauiPickerBug.Ui.ItemListContentView">
     <VerticalStackLayout>
         <ListView Grid.Row="0"
+                AutomationId="ItemList"
                 ItemsSource="{Binding Items}" 
                 SelectedItem="{Binding SelectedItem}">
             <ListView.ItemTemplate>
