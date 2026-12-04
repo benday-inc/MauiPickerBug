@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- MAUI version used by every project. Override to check another release, e.g.
+         dotnet test test/MauiPickerBug.UnitTests -p:MauiVersion=11.0.0 -->
+    <MauiVersion Condition="'$(MauiVersion)' == ''">11.0.10</MauiVersion>
+  </PropertyGroup>
+</Project>

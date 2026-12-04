@@ -3,7 +3,7 @@ A minimal reproduction of a .NET MAUI `Picker` defect: **changing a Picker's `Bi
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4.svg)](https://dotnet.microsoft.com/)
-[![MAUI 10.0.130](https://img.shields.io/badge/.NET%20MAUI-10.0.130%20still%20affected-red.svg)](https://www.nuget.org/packages/Microsoft.Maui.Controls/10.0.130)
+[![MAUI 11.0.10](https://img.shields.io/badge/.NET%20MAUI-11.0.10%20still%20affected-red.svg)](https://www.nuget.org/packages/Microsoft.Maui.Controls/11.0.10)
 [![Upstream issue](https://img.shields.io/badge/dotnet%2Fmaui-%2326532-blue.svg)](https://github.com/dotnet/maui/issues/26532)
 
 Written by Benjamin Day  
@@ -74,9 +74,10 @@ Assert.Equal("Picker Item 2 Text", item2.SelectedItem?.Text);
 | --- | --- |
 | 10.0.20 | ❌ Item 1 **and** Item 2 selections wiped |
 | 10.0.130 (latest 10.x as of Dec 2026) | ❌ Item 2 selection wiped. The behavior changed, but it's still broken. |
-| 11.0.10 (latest 11.x as of Dec 2026) | ⏳ Not yet verified. This `dotnet11` branch targets .NET 11 / MAUI 11.0.10 to find out. |
+| 11.0.0 | ❌ Item 1 **and** Item 2 selections wiped |
+| 11.0.10 (latest 11.x as of Dec 2026) | ❌ Item 2 selection wiped in the unit test. In the Mac Catalyst app, Item 1 and Item 2 are both wiped. |
 
-The 10.x results were tested on .NET 10 (see the `master` branch), Mac Catalyst (macOS 27 / Xcode 27.2), and in platform-independent unit tests. The upstream reports below confirm it on Android, iOS, and Windows too.
+Tested with the unit tests on .NET 10 (10.x, `master` branch) and .NET 11 (11.x, `dotnet11` branch), and with the Appium UI tests on Mac Catalyst (macOS 27 / Xcode 27.2), and in platform-independent unit tests. The upstream reports below confirm it on Android, iOS, and Windows too.
 
 ## Existing GitHub Issues
 
@@ -109,8 +110,8 @@ Tests named `MauiPicker*` (UI test category `KnownBug`) **are expected to fail**
 ## Running the Repro
 
 ### Prerequisites
-- .NET 11 SDK from https://dotnet.microsoft.com/ with the MAUI workload (`dotnet workload install maui`)
-- Xcode 27.2 (for Mac Catalyst)
+- .NET 11 SDK from https://dotnet.microsoft.com/ with the Mac Catalyst MAUI workload (`sudo dotnet workload install maui-maccatalyst maui-tizen`)
+- Xcode 27.2 (for Mac Catalyst; .NET 11 requires Mac Catalyst 17.0 or later)
 
 > The `master` branch targets .NET 10 / MAUI 10.x. This `dotnet11` branch targets .NET 11 / MAUI 11.x.
 
@@ -125,7 +126,7 @@ open src/MauiPickerBug.CustomPickerUi/bin/Debug/net11.0-maccatalyst/maccatalyst-
 ```bash
 dotnet test test/MauiPickerBug.UnitTests
 
-# check another MAUI release
+# check another MAUI release (sets the version for every project via Directory.Build.props)
 dotnet test test/MauiPickerBug.UnitTests -p:MauiVersion=11.0.0
 ```
 

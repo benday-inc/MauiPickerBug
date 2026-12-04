@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -7,8 +7,6 @@
     <IsPackable>false</IsPackable>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
-    <!-- Override to check other MAUI releases, e.g. dotnet test -p:MauiVersion=11.0.0 -->
-    <MauiVersion Condition="'$(MauiVersion)' == ''">11.0.10</MauiVersion>
   </PropertyGroup>
 
   <ItemGroup>
