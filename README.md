@@ -60,7 +60,7 @@ Which item gets wiped varies by MAUI version and click order. Every version we t
 
 ### What the demo app shows
 
-The app only observes; it doesn't change the Picker's bindings or block the null. `PickerViewModel` notices when a non-null `SelectedItem` is set to `null`. The MAUI Picker on Mac Catalyst gives the user no way to clear a selection, so in this app any such change is the bug.
+The app only observes; it doesn't change the Picker's bindings or block the null. `PickerViewModel` notices when a non-null `SelectedItem` is set to `null`. The repro steps only click items in the list and never touch the picker, and nothing in the app's code sets a selection to `null`, so any such change during the steps comes from the Picker.
 
 - **Status banner:** green "No picker selections have been lost", or red "Bug reproduced" with a log such as `Item 1: "Apple" → null`.
 - **List rows:** a wiped item turns red: `Item 1 — ⚠ WIPED (was Apple)`.

@@ -24,8 +24,8 @@ public class PickerViewModel : ViewModelBase
             RaisePropertyChanged(nameof(SelectedItem));
 
             // Observe only: report when a selection is overwritten with null.
-            // The MAUI Picker on Mac Catalyst has no way for the user to clear a
-            // selection, so in this app a non-null -> null change is the bug.
+            // The repro steps only click list items (never the picker) and no app code
+            // sets a selection to null, so a non-null -> null change comes from the Picker.
             if (previous != null && value == null)
             {
                 SelectionWiped?.Invoke(this, previous);
