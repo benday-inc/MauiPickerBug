@@ -2,41 +2,75 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
-             x:Class="MauiPickerBug.CustomPickerUi.MainPage"
              xmlns:local="clr-namespace:MauiPickerBug.CustomPickerUi"
-             x:DataType="vm:MainViewModel">
+             x:Class="MauiPickerBug.CustomPickerUi.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="CustomPicker (workaround)">
 
     <ScrollView>
-        <VerticalStackLayout
-            MaximumWidthRequest="450"
-            Padding="30,0"
-            Spacing="25">
-            <Label
-                Text="Picker Without Preassigned Selection"
-                 />
-            <local:PickerContentView BindingContext="{Binding PickerWithoutPreAssignedSelection}" />
+        <VerticalStackLayout MaximumWidthRequest="520" Padding="24" Spacing="20">
 
-            <Line Margin="4" />
+            <!-- How to reproduce -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="This app uses CustomPicker (MauiPickerBug.Controls) with the same bindings in place of the MAUI Picker." FontAttributes="Bold" />
+                <Label Text="Steps: click Item 1 → Item 2 → Item 3 → Item 1 → Item 2." />
+                <Label Text="Item 1 and Item 2 have picker selections. Item 3 has none."
+                       TextColor="{StaticResource Gray500}" />
+            </VerticalStackLayout>
 
-            <Label
-                Text="Picker With Preassigned Selection"
-                />
-            <local:PickerContentView BindingContext="{Binding PickerWithPreAssignedSelection}" />
+            <!-- Status: did any picker selection get overwritten with null? -->
+            <Border StrokeThickness="1" Padding="12" StrokeShape="RoundRectangle 8"
+                    Stroke="#2E7D32" BackgroundColor="#E8F5E9">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding HasWipes}" Value="True">
+                        <Setter Property="Stroke" Value="#C62828" />
+                        <Setter Property="BackgroundColor" Value="#FFEBEE" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <VerticalStackLayout Spacing="6">
+                    <Label AutomationId="BugStatus" Text="{Binding StatusText}"
+                           FontAttributes="Bold" TextColor="#1B5E20">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding HasWipes}" Value="True">
+                                <Setter Property="TextColor" Value="#B71C1C" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <VerticalStackLayout AutomationId="WipeLog" BindableLayout.ItemsSource="{Binding WipeLog}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" TextColor="#B71C1C" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
 
-            <Line Margin="4" />
+            <!-- Master: the list only changes which item the detail view is bound to -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Items" FontAttributes="Bold" />
+                <local:ItemListContentView BindingContext="{Binding ItemList}" />
+            </VerticalStackLayout>
 
-            <Label
-                Text="Item List"
-                 />
-            <local:ItemListContentView BindingContext="{Binding ItemList}" />
+            <!-- Detail: the Picker's BindingContext changes with the selected item -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Selected item" FontAttributes="Bold" />
+                <Label Text="Select an item above." TextColor="{StaticResource Gray500}" IsVisible="False">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding ItemList.SelectedItem}" Value="{x:Null}">
+                            <Setter Property="IsVisible" Value="True" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <local:ItemDetailContentView BindingContext="{Binding ItemList.SelectedItem}">
+                    <local:ItemDetailContentView.Triggers>
+                        <DataTrigger TargetType="local:ItemDetailContentView" Binding="{Binding ItemList.SelectedItem}" Value="{x:Null}">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </local:ItemDetailContentView.Triggers>
+                </local:ItemDetailContentView>
+            </VerticalStackLayout>
 
-            <Line Margin="4" />
-
-            <Label
-                Text="Selected Item"
-                 />
-            <local:ItemDetailContentView 
-                BindingContext="{Binding ItemList.SelectedItem}" />
         </VerticalStackLayout>
     </ScrollView>
 

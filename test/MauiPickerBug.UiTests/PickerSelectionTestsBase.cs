@@ -10,7 +10,7 @@ namespace MauiPickerBug.UiTests;
 /// Drives the "Item List" / "Selected Item" section of the app the way a user would:
 /// click list items and check that each item's picker still shows its selection.
 ///
-/// Item 1 and Item 2 start with picker selections; Item -1 has none. Clicking Item -1 and then
+/// Item 1 (Apple) and Item 2 (Banana) start with picker selections; Item 3 has none. Clicking Item 3 and then
 /// going back to Item 1 / Item 2 is what wipes their selections with the MAUI Picker
 /// (dotnet/maui#26532).
 /// </summary>
@@ -60,34 +60,46 @@ public abstract class PickerSelectionTestsBase
     public void SelectingItemWithoutPickerSelection_DoesNotWipeOtherItemsPickerSelections()
     {
         SelectListItem("Item 1");
-        Assert.That(ReadDetailPickerText(), Is.EqualTo("Picker Item 1 Text"), "Initial state for Item 1");
+        Assert.That(ReadDetailPickerText(), Is.EqualTo("Apple"), "Initial state for Item 1");
 
         SelectListItem("Item 2");
-        Assert.That(ReadDetailPickerText(), Is.EqualTo("Picker Item 2 Text"), "Initial state for Item 2");
+        Assert.That(ReadDetailPickerText(), Is.EqualTo("Banana"), "Initial state for Item 2");
 
         // The trigger: show an item whose picker has no selection.
-        SelectListItem("Item -1");
+        SelectListItem("Item 3");
 
         SelectListItem("Item 1");
         var item1 = ReadDetailPickerText();
+        var item1Readout = ReadDetailReadout();
 
         SelectListItem("Item 2");
         var item2 = ReadDetailPickerText();
+        var item2Readout = ReadDetailReadout();
+
+        var status = FindByPredicate("identifier == 'BugStatus'").GetAttribute("label");
+        var log = Driver.FindElements(MobileBy.IosNSPredicate("elementType == 48 AND label CONTAINS '→ null'"))
+            .Select(e => e.GetAttribute("label"));
+        var banner = $"{status}{Environment.NewLine}{string.Join(Environment.NewLine, log)}";
 
         Assert.Multiple(() =>
         {
-            Assert.That(item1, Is.EqualTo("Picker Item 1 Text"), "Item 1's picker selection was wiped");
-            Assert.That(item2, Is.EqualTo("Picker Item 2 Text"), "Item 2's picker selection was wiped");
-            Assert.That(ListItemText("Item 1"), Is.EqualTo("Item 1 - Picker Item 1 Text"), "Item 1 list text");
-            Assert.That(ListItemText("Item 2"), Is.EqualTo("Item 2 - Picker Item 2 Text"), "Item 2 list text");
+            Assert.That(status, Does.StartWith("✅"), $"Status banner:{Environment.NewLine}{banner}");
+            Assert.That(item1, Is.EqualTo("Apple"), $"Item 1's picker box shows the wrong value ({item1Readout})");
+            Assert.That(item2, Is.EqualTo("Banana"), $"Item 2's picker box shows the wrong value ({item2Readout})");
+            Assert.That(ListItemText("Item 1"), Is.EqualTo("Item 1 — Apple"), "Item 1 list text");
+            Assert.That(ListItemText("Item 2"), Is.EqualTo("Item 2 — Banana"), "Item 2 list text");
         });
     }
+
+    private string ReadDetailReadout() =>
+        $"ViewModel.SelectedItem: {FindByPredicate("identifier == 'DetailViewModelValue'").GetAttribute("label")}, " +
+        $"Picker.SelectedItem: {FindByPredicate("identifier == 'DetailControlValue'").GetAttribute("label")}";
 
     protected AppiumElement FindByPredicate(string predicate) =>
         Driver.FindElement(MobileBy.IosNSPredicate(predicate));
 
     private AppiumElement FindListItem(string itemName) =>
-        FindByPredicate($"elementType == 48 AND label BEGINSWITH '{itemName} - '");
+        FindByPredicate($"elementType == 48 AND label BEGINSWITH '{itemName} — '");
 
     private string ListItemText(string itemName) => FindListItem(itemName).GetAttribute("label");
 
@@ -97,7 +109,7 @@ public abstract class PickerSelectionTestsBase
 
         // Wait until the detail view shows the clicked item.
         new WebDriverWait(Driver, TimeSpan.FromSeconds(10)).Until(_ =>
-            FindByPredicate("identifier == 'DetailEditableText'").GetAttribute("value") == itemName);
+            FindByPredicate("identifier == 'DetailItemName'").GetAttribute("label") == itemName);
     }
 
     private static string FindAppBundle(string projectName)

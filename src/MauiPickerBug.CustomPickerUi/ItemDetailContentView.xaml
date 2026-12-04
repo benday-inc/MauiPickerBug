@@ -1,29 +1,37 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiPickerBug.CustomPickerUi.ItemDetailContentView"
              xmlns:vm="clr-namespace:MauiPickerBug.Api;assembly=MauiPickerBug.Api"
              xmlns:controls="clr-namespace:MauiPickerBug.Controls;assembly=MauiPickerBug.Controls"
+             x:Class="MauiPickerBug.CustomPickerUi.ItemDetailContentView"
              x:DataType="vm:ItemViewModel">
-    <VerticalStackLayout>
-        <Label Text="Display Text"></Label>
-        <Label AutomationId="DetailDisplayText" Text="{Binding DisplayText}" />
-        <Line></Line>
+    <VerticalStackLayout Spacing="8">
+        <Label AutomationId="DetailItemName" Text="{Binding Name}" FontSize="18" />
 
-        <Label Text="Editable Text"></Label>
-        <Entry AutomationId="DetailEditableText" Text="{Binding EditableText}" />
+        <!-- The Picker's BindingContext is this item's PickerViewModel, so it changes
+             every time a different item is selected in the list. -->
+        <controls:CustomPicker x:Name="DetailPickerControl"
+                               AutomationId="DetailPicker"
+                               x:DataType="vm:PickerViewModel"
+                               BindingContext="{Binding Picker}"
+                               ItemsSource="{Binding Items}"
+                               SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
 
-        <Line></Line>
+        <!-- Readout of the underlying values. Compare with what the picker box above displays:
+             with the MAUI Picker, the box can be blank even though Picker.SelectedItem has a value. -->
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+            <Label Text="ViewModel.SelectedItem:" TextColor="{StaticResource Gray500}" />
+            <Label Grid.Column="1" AutomationId="DetailViewModelValue"
+                   Text="{Binding Picker.SelectedItem.Text, TargetNullValue='(null)', FallbackValue='(null)'}" />
+            <Label Grid.Row="1" Text="Picker.SelectedItem:" TextColor="{StaticResource Gray500}" />
+            <Label Grid.Row="1" Grid.Column="1" AutomationId="DetailControlValue"
+                   x:DataType="controls:CustomPicker"
+                   Text="{Binding SelectedItem, Source={x:Reference DetailPickerControl}, TargetNullValue='(null)', FallbackValue='(null)'}" />
+        </Grid>
 
-        <Label Text="Picker (CustomPicker workaround)"></Label>
-        <!-- Same bindings as the MAUI Picker in MauiPickerBug.Ui, but using CustomPicker,
-             which does not wipe SelectedItem when the BindingContext changes. -->
-        <controls:CustomPicker
-            AutomationId="DetailPicker"
-            x:DataType="vm:PickerViewModel"
-            BindingContext="{Binding PickerViewModelInstance}"
-            ItemsSource="{Binding Items}"
-            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
-
+        <Label AutomationId="DetailWipedWarning"
+               Text="{Binding WipedValue, StringFormat='⚠ This item had &quot;{0}&quot; selected. The Picker overwrote it with null.'}"
+               TextColor="#B71C1C" FontAttributes="Bold"
+               IsVisible="{Binding WasWiped}" />
     </VerticalStackLayout>
 </ContentView>

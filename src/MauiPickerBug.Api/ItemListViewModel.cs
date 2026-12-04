@@ -5,15 +5,9 @@ namespace MauiPickerBug.Api;
 
 public class ItemListViewModel : ViewModelBase
 {
-    public ItemListViewModel()
-    {
-        Items = new();
-    }
-
-    public ObservableCollection<ItemViewModel> Items { get; set; }
+    public ObservableCollection<ItemViewModel> Items { get; } = new();
 
     private ItemViewModel? _SelectedItem;
-
     public ItemViewModel? SelectedItem
     {
         get
@@ -26,14 +20,15 @@ public class ItemListViewModel : ViewModelBase
             RaisePropertyChanged(nameof(SelectedItem));
         }
     }
-    public void Add(string editableText, int selectedPickerItem = -1)
-    {
-        var item = new ItemViewModel()
-        {
-            EditableText = editableText
-        };
 
-        item.PickerViewModelInstance.Populate(selectedPickerItem);
+    /// <summary>Raised when any item's picker selection is overwritten with null.</summary>
+    public event EventHandler<string>? SelectionWiped;
+
+    public void Add(string name, string? selectedOption = null)
+    {
+        var item = new ItemViewModel(name);
+        item.Picker.Populate(selectedOption);
+        item.SelectionWiped += (_, lostValue) => SelectionWiped?.Invoke(this, $"{item.Name}: \"{lostValue}\" → null");
 
         Items.Add(item);
     }

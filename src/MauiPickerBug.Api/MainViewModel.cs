@@ -3,69 +3,34 @@ using System.Collections.ObjectModel;
 
 namespace MauiPickerBug.Api;
 
-// All the code in this file is included in all platforms.
 public class MainViewModel : ViewModelBase
 {
     public MainViewModel()
     {
-        var viewModelWithoutSelection = new PickerViewModel();
-        viewModelWithoutSelection.Populate();
-        _PickerWithoutPreAssignedSelection = viewModelWithoutSelection;
+        ItemList = new ItemListViewModel();
+        ItemList.Add("Item 1", "Apple");
+        ItemList.Add("Item 2", "Banana");
+        ItemList.Add("Item 3"); // no picker selection: selecting this item is the trigger
 
-        var viewModelWithSelection = new PickerViewModel();
-        viewModelWithSelection.Populate(2);
-        _PickerWithPreAssignedSelection = viewModelWithSelection;
-
-        var tempItemList = new ItemListViewModel();
-        tempItemList.Add("Item -1");
-        tempItemList.Add("Item 0");
-        tempItemList.Add("Item 1", 1);
-        tempItemList.Add("Item 2", 2);
-        tempItemList.Add("Item 3", 3);
-        ItemList = tempItemList;
+        ItemList.SelectionWiped += (_, entry) =>
+        {
+            WipeLog.Add(entry);
+            RaisePropertyChanged(nameof(WipeCount));
+            RaisePropertyChanged(nameof(HasWipes));
+            RaisePropertyChanged(nameof(StatusText));
+        };
     }
 
-    private PickerViewModel _PickerWithoutPreAssignedSelection;
-    public PickerViewModel PickerWithoutPreAssignedSelection
-    {
-        get
-        {
-            return _PickerWithoutPreAssignedSelection;
-        }
-        set
-        {
-            _PickerWithoutPreAssignedSelection = value;
-            RaisePropertyChanged(nameof(PickerWithoutPreAssignedSelection));
-        }
-    }
+    public ItemListViewModel ItemList { get; }
 
-    private PickerViewModel _PickerWithPreAssignedSelection;
-    public PickerViewModel PickerWithPreAssignedSelection
-    {
-        get
-        {
-            return _PickerWithPreAssignedSelection;
-        }
-        set
-        {
-            _PickerWithPreAssignedSelection = value;
-            RaisePropertyChanged(nameof(PickerWithPreAssignedSelection));
-        }
-    }
+    /// <summary>Every selection that was overwritten with null, in order.</summary>
+    public ObservableCollection<string> WipeLog { get; } = new();
 
-    private ItemListViewModel _ItemListViewModel;
-    public ItemListViewModel ItemList
-    {
-        get
-        {
-            return _ItemListViewModel;
-        }
-        set
-        {
-            _ItemListViewModel = value;
-            RaisePropertyChanged(nameof(ItemListViewModel));
-        }
-    }
+    public int WipeCount => WipeLog.Count;
 
+    public bool HasWipes => WipeCount > 0;
 
+    public string StatusText => HasWipes
+        ? $"❌ Bug reproduced: the Picker overwrote {WipeCount} selection{(WipeCount == 1 ? "" : "s")} with null."
+        : "✅ No picker selections have been lost.";
 }

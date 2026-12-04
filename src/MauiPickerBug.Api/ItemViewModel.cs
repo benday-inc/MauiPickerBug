@@ -1,70 +1,79 @@
 ﻿using Benday.Presentation;
-using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace MauiPickerBug.Api;
 
 public class ItemViewModel : ViewModelBase
 {
-    public ItemViewModel()
+    public ItemViewModel(string name)
     {
-        _PickerViewModelInstance = new PickerViewModel();
-        _PickerViewModelInstance.PropertyChanged += PickerViewModel_PropertyChanged;
+        Name = name;
+        Picker = new PickerViewModel();
+        Picker.PropertyChanged += Picker_PropertyChanged;
+        Picker.SelectionWiped += Picker_SelectionWiped;
     }
 
+    public string Name { get; }
+
+    public PickerViewModel Picker { get; }
+
+    /// <summary>Text shown in the item list, e.g. "Item 1 — Apple".</summary>
     public string DisplayText
     {
         get
         {
-            if (PickerViewModelInstance.SelectedItem == null)
+            if (Picker.SelectedItem != null)
             {
-                return $"{EditableText} - (no selection)";
+                return $"{Name} — {Picker.SelectedItem.Text}";
             }
-            else
+
+            if (WipedValue != null)
             {
-                return $"{EditableText} - {PickerViewModelInstance.SelectedItem.Text}";
+                return $"{Name} — ⚠ WIPED (was {WipedValue})";
             }
+
+            return $"{Name} — (no selection)";
         }
     }
 
-    private string _editableText = string.Empty;
-    public string EditableText
+    private string? _wipedValue;
+    /// <summary>The value that was lost when the Picker overwrote this item's selection with null.</summary>
+    public string? WipedValue
     {
-        get
+        get => _wipedValue;
+        private set
         {
-            return _editableText;
-        }
-        set
-        {
-            _editableText = value;
-            RaisePropertyChanged(nameof(EditableText));
+            _wipedValue = value;
+            RaisePropertyChanged(nameof(WipedValue));
+            RaisePropertyChanged(nameof(WasWiped));
             RaisePropertyChanged(nameof(DisplayText));
         }
     }
 
-    private PickerViewModel _PickerViewModelInstance;
-    public PickerViewModel PickerViewModelInstance
+    public bool WasWiped => WipedValue != null;
+
+    /// <summary>Raised when this item's picker selection is overwritten with null.</summary>
+    public event EventHandler<string>? SelectionWiped;
+
+    private void Picker_SelectionWiped(object? sender, PickerItemViewModel lostValue)
     {
-        get
-        {
-            return _PickerViewModelInstance;
-        }
-        set
-        {
-            _PickerViewModelInstance.PropertyChanged -= PickerViewModel_PropertyChanged;
-            _PickerViewModelInstance = value;
-            _PickerViewModelInstance.PropertyChanged += PickerViewModel_PropertyChanged;
-            RaisePropertyChanged(nameof(PickerViewModelInstance));
-            RaisePropertyChanged(nameof(DisplayText));
-        }
+        WipedValue = lostValue.Text;
+        SelectionWiped?.Invoke(this, lostValue.Text);
     }
 
-    // Keep DisplayText in sync when the picker selection changes so the list shows
-    // the current value (and makes a wiped selection visible immediately).
-    private void PickerViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void Picker_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PickerViewModel.SelectedItem))
+        if (e.PropertyName != nameof(PickerViewModel.SelectedItem))
         {
-            RaisePropertyChanged(nameof(DisplayText));
+            return;
         }
+
+        if (Picker.SelectedItem != null && WasWiped)
+        {
+            // User picked a new value; clear the per-item warning (the page log keeps the history).
+            WipedValue = null;
+        }
+
+        RaisePropertyChanged(nameof(DisplayText));
     }
 }

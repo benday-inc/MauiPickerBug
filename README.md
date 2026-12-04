@@ -21,63 +21,89 @@ When a `Picker` with a TwoWay `SelectedItem` binding gets a new `BindingContext`
 
 This shows up in any master/detail UI where the detail view (and the Picker inside it) is re-bound to whichever item is selected. The most common case is a list where each row has its own picker value.
 
+> **It's the Picker, not the list.** The list is only there to change the detail view's `BindingContext`, which is the trigger. The unit test below reproduces the bug with no list control at all. The bug also reproduced identically with `ListView` and `CollectionView`, and replacing only the `Picker` (with [`CustomPicker`](#workaround)) makes it go away. The sample targets .NET 11 / MAUI 11.0.10, uses `CollectionView`, and builds with no warnings (no obsolete APIs).
+
 ### Steps to reproduce
 
-The `MauiPickerBug.Ui` app has a list of items. Each item has its own `PickerViewModel` with its own `Items` and `SelectedItem`. *Item 1*, *Item 2*, and *Item 3* start with a picker selection. *Item -1* and *Item 0* start with none. The "Selected Item" section at the bottom is bound to the item that's selected in the list:
+The `MauiPickerBug.Ui` app has three items. Each item has its own `PickerViewModel` with its own `Items` and `SelectedItem`:
+
+| Item | Picker selection at startup |
+| --- | --- |
+| Item 1 | Apple |
+| Item 2 | Banana |
+| Item 3 | *(none)* |
+
+The "Selected item" section is bound to the item that's selected in the list, so the Picker's `BindingContext` changes every time you click a different item:
 
 ```xml
-<Picker BindingContext="{Binding PickerViewModelInstance}"
+<Picker BindingContext="{Binding Picker}"
         ItemsSource="{Binding Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
         ItemDisplayBinding="{Binding Text}" />
 ```
 
 1. Run `MauiPickerBug.Ui`.
-2. Click **Item 1**. The picker shows *Picker Item 1 Text*. ✅
-3. Click **Item 2**. The picker shows *Picker Item 2 Text*. ✅
-4. Click **Item -1**, an item with no picker selection.
+2. Click **Item 1**. The picker shows *Apple*. ✅
+3. Click **Item 2**. The picker shows *Banana*. ✅
+4. Click **Item 3**, the item with no picker selection.
 5. Click **Item 1** again, then **Item 2** again.
 
-**Expected:** Item 1 and Item 2 still show their picker selections.  
-**Actual:** Their selections are gone. The picker is empty and the list shows `(no selection)`. The `null` was written into those items' view models, so the data is lost, not just the display.
+**Expected:** Item 1 still has *Apple* and Item 2 still has *Banana*.
+**Actual:** two symptoms, both caused by the Picker reacting to the `BindingContext` change:
 
-| Starting state | After clicking around the list |
-| --- | --- |
-| ![Starting state: Items 1-3 have picker selections](docs/images/before.png) | ![After changing the selection: the picker values are wiped](docs/images/after.png) |
+1. **Data loss.** One item's `SelectedItem` is overwritten with `null` in its view model. The value is gone, not just hidden.
+2. **Blank display.** The picker box for the selected item is empty even though both `Picker.SelectedItem` and the view model still hold the correct value.
+
+Which item gets wiped varies by MAUI version and click order. Every version we tested loses data.
+
+### What the demo app shows
+
+The app only observes; it doesn't change the Picker's bindings or block the null. `PickerViewModel` notices when a non-null `SelectedItem` is set to `null`. The MAUI Picker on Mac Catalyst gives the user no way to clear a selection, so in this app any such change is the bug.
+
+- **Status banner:** green "No picker selections have been lost", or red "Bug reproduced" with a log such as `Item 1: "Apple" → null`.
+- **List rows:** a wiped item turns red: `Item 1 — ⚠ WIPED (was Apple)`.
+- **Detail readout:** under the picker, `ViewModel.SelectedItem` and `Picker.SelectedItem` show the underlying values, so a blank picker box over two filled-in values is the display symptom.
+
+| MAUI Picker: before | MAUI Picker: after the steps | CustomPicker: after the same steps |
+| --- | --- | --- |
+| ![MAUI Picker app before: green banner, Item 1 Apple, Item 2 Banana](docs/images/maui-picker-before.png) | ![MAUI Picker app after: red banner, Item 2's Banana overwritten with null](docs/images/maui-picker-after.png) | ![CustomPicker app after the same steps: green banner, nothing lost](docs/images/custom-picker-after.png) |
 
 ### Minimal repro (no UI needed)
 
-The wipe happens in MAUI's cross-platform `Picker` code, so you can reproduce it in a plain unit test (see [`PickerBindingContextTests.cs`](test/MauiPickerBug.UnitTests/PickerBindingContextTests.cs)):
+The wipe happens in MAUI's cross-platform `Picker` code, so a plain unit test reproduces it (see [`PickerBindingContextTests.cs`](test/MauiPickerBug.UnitTests/PickerBindingContextTests.cs)):
 
 ```csharp
-var item1 = new PickerViewModel(); item1.Populate(selectedItem: 1);
-var item2 = new PickerViewModel(); item2.Populate(selectedItem: 2);
-var noSelection = new PickerViewModel(); noSelection.Populate();
+var apple = new PickerViewModel(); apple.Populate("Apple");
+var banana = new PickerViewModel(); banana.Populate("Banana");
+var none = new PickerViewModel(); none.Populate();
 
 var picker = new Picker { ItemDisplayBinding = new Binding("Text") };
 picker.SetBinding(Picker.ItemsSourceProperty, "Items");
 picker.SetBinding(Picker.SelectedItemProperty, "SelectedItem", BindingMode.TwoWay);
 
-foreach (var context in new[] { item1, item2, noSelection, item1, item2, item1 })
+// Same as clicking Item 1 -> Item 2 -> Item 3 -> Item 1 -> Item 2
+foreach (var context in new[] { apple, banana, none, apple, banana })
 {
     picker.BindingContext = context;
 }
 
-// FAILS: selections have been overwritten with null
-Assert.Equal("Picker Item 1 Text", item1.SelectedItem?.Text);
-Assert.Equal("Picker Item 2 Text", item2.SelectedItem?.Text);
+// FAILS: a selection has been overwritten with null
+Assert.Equal("Apple", apple.SelectedItem?.Text);
+Assert.Equal("Banana", banana.SelectedItem?.Text);
 ```
 
 ### Affected versions
 
-| Microsoft.Maui.Controls | Result of the sequence above |
+| Microsoft.Maui.Controls | Unit test result |
 | --- | --- |
-| 10.0.20 | ❌ Item 1 **and** Item 2 selections wiped |
-| 10.0.130 (latest 10.x as of Dec 2026) | ❌ Item 2 selection wiped. The behavior changed, but it's still broken. |
-| 11.0.0 | ❌ Item 1 **and** Item 2 selections wiped |
-| 11.0.10 (latest 11.x as of Dec 2026) | ❌ Item 2 selection wiped in the unit test. In the Mac Catalyst app, Item 1 and Item 2 are both wiped. |
+| 10.0.20 | ❌ two selections wiped\* |
+| 10.0.130 (latest 10.x as of Dec 2026) | ❌ one selection wiped\* |
+| 11.0.0 | ❌ Item 1's "Apple" → null |
+| 11.0.10 (latest 11.x as of Dec 2026) | ❌ Item 2's "Banana" → null. In the Mac Catalyst app, a selection is wiped and the picker box goes blank. |
 
-Tested with the unit tests on .NET 10 (10.x, `master` branch) and .NET 11 (11.x, `dotnet11` branch), and with the Appium UI tests on Mac Catalyst (macOS 27 / Xcode 27.2), and in platform-independent unit tests. The upstream reports below confirm it on Android, iOS, and Windows too.
+\* Measured on the `dotnet10` branch (.NET 10) with an earlier version of the test, which used one extra click.
+
+Tested with the unit tests and with Appium UI tests on Mac Catalyst (macOS 27 / Xcode 27.2). The upstream reports below confirm the bug on Android, iOS, and Windows too.
 
 ## Existing GitHub Issues
 
@@ -99,7 +125,7 @@ Tested with the unit tests on .NET 10 (10.x, `master` branch) and .NET 11 (11.x,
 | Project | Description |
 | --- | --- |
 | `src/MauiPickerBug.Api` | View models (no UI) |
-| `src/MauiPickerBug.Ui` | Mac Catalyst app using the stock MAUI `Picker`. **Shows the bug.** |
+| `src/MauiPickerBug.Ui` | Mac Catalyst app using the stock MAUI `Picker` (item list is a `CollectionView`). **Shows the bug.** |
 | `src/MauiPickerBug.CustomPickerUi` | The same app using `CustomPicker`. **Works correctly.** |
 | `src/MauiPickerBug.Controls` | The `CustomPicker` workaround control |
 | `test/MauiPickerBug.UnitTests` | xUnit tests that reproduce the bug without a UI |
@@ -113,7 +139,7 @@ Tests named `MauiPicker*` (UI test category `KnownBug`) **are expected to fail**
 - .NET 11 SDK from https://dotnet.microsoft.com/ with the Mac Catalyst MAUI workload (`sudo dotnet workload install maui-maccatalyst maui-tizen`)
 - Xcode 27.2 (for Mac Catalyst; .NET 11 requires Mac Catalyst 17.0 or later)
 
-> The `master` branch targets .NET 10 / MAUI 10.x. This `dotnet11` branch targets .NET 11 / MAUI 11.x.
+> Branches: `master` is the current repro (.NET 11, `CollectionView`, no deprecated APIs). `dotnet11` is an earlier version on .NET 11 with the original `ListView` and UI. `dotnet10` is that earlier version on .NET 10 / MAUI 10.x.
 
 ### Apps
 ```bash
@@ -144,7 +170,7 @@ dotnet test test/MauiPickerBug.UiTests
 The tests start Appium automatically if it isn't already running on port 4723.
 
 ### Building with Xcode 27
-The app projects adopt the UIScene lifecycle (`SceneDelegate` + `UIApplicationSceneManifest`), which the macOS 27 SDK requires. On .NET 11 the Mac Catalyst workload supports Xcode 27.2 directly. The .NET 10 version on `master` also has to set `ValidateXcodeVersion=false`.
+The app projects adopt the UIScene lifecycle (`SceneDelegate` + `UIApplicationSceneManifest`), which the macOS 27 SDK requires. On .NET 11 the Mac Catalyst workload supports Xcode 27.2 directly. The .NET 10 version on the `dotnet10` branch also has to set `ValidateXcodeVersion=false`.
 
 ## Links & Resources
 
