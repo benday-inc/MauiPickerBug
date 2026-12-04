@@ -70,6 +70,12 @@ The app only observes; it doesn't change the Picker's bindings or block the null
 | --- | --- | --- |
 | ![MAUI Picker app before: green banner, Item 1 Apple, Item 2 Banana](docs/images/maui-picker-before.png) | ![MAUI Picker app after: red banner, Item 2's Banana overwritten with null](docs/images/maui-picker-after.png) | ![CustomPicker app after the same steps: green banner, nothing lost](docs/images/custom-picker-after.png) |
 
+The screenshots above are from Mac Catalyst. The same steps give the same result on Windows (Windows 11 26H2, MAUI 11.0.10):
+
+| MAUI Picker on Windows: after the steps | CustomPicker on Windows: after the same steps |
+| --- | --- |
+| ![MAUI Picker app on Windows after: red banner, Item 2's Banana overwritten with null, picker box blank](docs/images/windows-maui-picker-after.png) | ![CustomPicker app on Windows after the same steps: green banner, Item 2 still Banana](docs/images/windows-custom-picker-after.png) |
+
 ### Minimal repro (no UI needed)
 
 The wipe happens in MAUI's cross-platform `Picker` code, so a plain unit test reproduces it (see [`PickerBindingContextTests.cs`](test/MauiPickerBug.UnitTests/PickerBindingContextTests.cs)):
@@ -101,11 +107,11 @@ Assert.Equal("Banana", banana.SelectedItem?.Text);
 | 10.0.20 | ❌ two selections wiped\* |
 | 10.0.130 (latest 10.x as of Dec 2026) | ❌ one selection wiped\* |
 | 11.0.0 | ❌ Item 1's "Apple" → null |
-| 11.0.10 (latest 11.x as of Dec 2026) | ❌ Item 2's "Banana" → null. In the Mac Catalyst app, a selection is wiped and the picker box goes blank. |
+| 11.0.10 (latest 11.x as of Dec 2026) | ❌ Item 2's "Banana" → null. In the Mac Catalyst and Windows apps, a selection is wiped and the picker box goes blank. |
 
 \* Measured on the `dotnet10` branch (.NET 10) with an earlier version of the test, which used one extra click.
 
-Tested with the unit tests and with Appium UI tests on Mac Catalyst (macOS 27 / Xcode 27.2). The upstream reports below confirm the bug on Android, iOS, and Windows too.
+Tested with the unit tests and with Appium UI tests on Mac Catalyst (macOS 27 / Xcode 27.2). Also reproduced on Windows 11 26H2 (build 26300, .NET SDK 11.0.100, MAUI 11.0.10) with the unit tests and by clicking through both apps by hand. The upstream reports below confirm the bug on Android and iOS too.
 
 ## Existing GitHub Issues
 
@@ -128,30 +134,41 @@ Tested with the unit tests and with Appium UI tests on Mac Catalyst (macOS 27 / 
 | Project | Description |
 | --- | --- |
 | `src/MauiPickerBug.Api` | View models (no UI) |
-| `src/MauiPickerBug.Ui` | Mac Catalyst app using the stock MAUI `Picker` (item list is a `CollectionView`). **Shows the bug.** |
+| `src/MauiPickerBug.Ui` | Mac Catalyst and Windows app using the stock MAUI `Picker` (item list is a `CollectionView`). **Shows the bug.** |
 | `src/MauiPickerBug.CustomPickerUi` | The same app using `CustomPicker`. **Works correctly.** |
 | `src/MauiPickerBug.Controls` | The `CustomPicker` workaround control |
 | `test/MauiPickerBug.UnitTests` | xUnit tests that reproduce the bug without a UI |
-| `test/MauiPickerBug.UiTests` | [Appium](https://appium.io) (mac2 driver) NUnit tests that click through both apps |
+| `test/MauiPickerBug.UiTests` | [Appium](https://appium.io) (mac2 driver) NUnit tests that click through both apps. Mac only. |
 
 Tests named `MauiPicker*` (UI test category `KnownBug`) **are expected to fail** until the defect is fixed in MAUI. The `CustomPicker*` tests use the same bindings with the workaround and pass.
 
 ## Running the Repro
 
 ### Prerequisites
-- .NET 11 SDK from https://dotnet.microsoft.com/ with the Mac Catalyst MAUI workload (`sudo dotnet workload install maui-maccatalyst maui-tizen`)
-- Xcode 27.2 (for Mac Catalyst; .NET 11 requires Mac Catalyst 17.0 or later)
+- .NET 11 SDK from https://dotnet.microsoft.com/
+- On macOS: the Mac Catalyst MAUI workload (`sudo dotnet workload install maui-maccatalyst maui-tizen`) and Xcode 27.2 (.NET 11 requires Mac Catalyst 17.0 or later)
+- On Windows: the Windows MAUI workload (`dotnet workload install maui-windows`). The apps target `net11.0-windows10.0.19041.0` and run unpackaged.
 
 > Branches: `master` is the current repro (.NET 11, `CollectionView`, no deprecated APIs). `dotnet11` is an earlier version on .NET 11 with the original `ListView` and UI. `dotnet10` is that earlier version on .NET 10 / MAUI 10.x.
 
 ### Apps
+macOS:
 ```bash
 dotnet build MauiPickerBug.sln
 open src/MauiPickerBug.Ui/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.Ui.app
 open src/MauiPickerBug.CustomPickerUi/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.CustomPickerUi.app
 ```
 
+Windows (PowerShell):
+```powershell
+dotnet build src/MauiPickerBug.Ui -f net11.0-windows10.0.19041.0
+dotnet build src/MauiPickerBug.CustomPickerUi -f net11.0-windows10.0.19041.0
+src\MauiPickerBug.Ui\bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiPickerBug.Ui.exe
+src\MauiPickerBug.CustomPickerUi\bin\Debug\net11.0-windows10.0.19041.0\win-x64\MauiPickerBug.CustomPickerUi.exe
+```
+
 ### Unit tests
+These run on macOS and Windows:
 ```bash
 dotnet test test/MauiPickerBug.UnitTests
 
@@ -160,7 +177,7 @@ dotnet test test/MauiPickerBug.UnitTests -p:MauiVersion=11.0.0
 ```
 
 ### UI tests (Mac Catalyst)
-One-time setup:
+These use Appium's mac2 driver and don't run on Windows. One-time setup:
 ```bash
 npm i -g appium
 appium driver install mac2
