@@ -2,7 +2,7 @@
 A minimal reproduction of a .NET MAUI `Picker` defect: **changing a Picker's `BindingContext` writes `null` back through its TwoWay `SelectedItem` binding and wipes out selections the user already made.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4.svg)](https://dotnet.microsoft.com/)
 [![MAUI 10.0.130](https://img.shields.io/badge/.NET%20MAUI-10.0.130%20still%20affected-red.svg)](https://www.nuget.org/packages/Microsoft.Maui.Controls/10.0.130)
 [![Upstream issue](https://img.shields.io/badge/dotnet%2Fmaui-%2326532-blue.svg)](https://github.com/dotnet/maui/issues/26532)
 
@@ -74,8 +74,9 @@ Assert.Equal("Picker Item 2 Text", item2.SelectedItem?.Text);
 | --- | --- |
 | 10.0.20 | ❌ Item 1 **and** Item 2 selections wiped |
 | 10.0.130 (latest 10.x as of Dec 2026) | ❌ Item 2 selection wiped. The behavior changed, but it's still broken. |
+| 11.0.10 (latest 11.x as of Dec 2026) | ⏳ Not yet verified. This `dotnet11` branch targets .NET 11 / MAUI 11.0.10 to find out. |
 
-Tested on .NET 10, Mac Catalyst (macOS 27 / Xcode 27.2), and in platform-independent unit tests. The upstream reports below confirm it on Android, iOS, and Windows too.
+The 10.x results were tested on .NET 10 (see the `master` branch), Mac Catalyst (macOS 27 / Xcode 27.2), and in platform-independent unit tests. The upstream reports below confirm it on Android, iOS, and Windows too.
 
 ## Existing GitHub Issues
 
@@ -108,14 +109,16 @@ Tests named `MauiPicker*` (UI test category `KnownBug`) **are expected to fail**
 ## Running the Repro
 
 ### Prerequisites
-- .NET 10 SDK from https://dotnet.microsoft.com/ with the MAUI workload (`dotnet workload install maui`)
-- Xcode (for Mac Catalyst)
+- .NET 11 SDK from https://dotnet.microsoft.com/ with the MAUI workload (`dotnet workload install maui`)
+- Xcode 27.2 (for Mac Catalyst)
+
+> The `master` branch targets .NET 10 / MAUI 10.x. This `dotnet11` branch targets .NET 11 / MAUI 11.x.
 
 ### Apps
 ```bash
 dotnet build MauiPickerBug.sln
-open src/MauiPickerBug.Ui/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.Ui.app
-open src/MauiPickerBug.CustomPickerUi/bin/Debug/net10.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.CustomPickerUi.app
+open src/MauiPickerBug.Ui/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.Ui.app
+open src/MauiPickerBug.CustomPickerUi/bin/Debug/net11.0-maccatalyst/maccatalyst-arm64/MauiPickerBug.CustomPickerUi.app
 ```
 
 ### Unit tests
@@ -123,7 +126,7 @@ open src/MauiPickerBug.CustomPickerUi/bin/Debug/net10.0-maccatalyst/maccatalyst-
 dotnet test test/MauiPickerBug.UnitTests
 
 # check another MAUI release
-dotnet test test/MauiPickerBug.UnitTests -p:MauiVersion=10.0.130
+dotnet test test/MauiPickerBug.UnitTests -p:MauiVersion=11.0.0
 ```
 
 ### UI tests (Mac Catalyst)
@@ -140,7 +143,7 @@ dotnet test test/MauiPickerBug.UiTests
 The tests start Appium automatically if it isn't already running on port 4723.
 
 ### Building with Xcode 27
-The current .NET 10 Mac Catalyst workload (26.5) requires Xcode 26.6. To build with Xcode 27.x, the app projects set `ValidateXcodeVersion=false` and adopt the UIScene lifecycle (`SceneDelegate` + `UIApplicationSceneManifest`), which the macOS 27 SDK requires.
+The app projects adopt the UIScene lifecycle (`SceneDelegate` + `UIApplicationSceneManifest`), which the macOS 27 SDK requires. On .NET 11 the Mac Catalyst workload supports Xcode 27.2 directly. The .NET 10 version on `master` also has to set `ValidateXcodeVersion=false`.
 
 ## Links & Resources
 

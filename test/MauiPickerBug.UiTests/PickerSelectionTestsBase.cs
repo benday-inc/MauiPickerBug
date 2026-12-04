@@ -111,7 +111,7 @@ public abstract class PickerSelectionTestsBase
         Assert.That(dir, Is.Not.Null, "Could not find the repository root (MauiPickerBug.sln).");
 
         var rid = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "maccatalyst-arm64" : "maccatalyst-x64";
-        var appPath = Path.Combine(dir!.FullName, "src", projectName, "bin", "Debug", "net10.0-maccatalyst", rid, $"{projectName}.app");
+        var appPath = Path.Combine(dir!.FullName, "src", projectName, "bin", "Debug", "net11.0-maccatalyst", rid, $"{projectName}.app");
 
         Assert.That(Directory.Exists(appPath), Is.True, $"App bundle not found at {appPath}. Build the solution first.");
         return appPath;

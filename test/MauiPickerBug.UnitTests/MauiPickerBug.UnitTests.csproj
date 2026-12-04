@@ -1,14 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
-    <!-- Override to check other MAUI releases, e.g. dotnet test -p:MauiVersion=10.0.130 -->
-    <MauiVersion Condition="'$(MauiVersion)' == ''">10.0.20</MauiVersion>
+    <!-- Override to check other MAUI releases, e.g. dotnet test -p:MauiVersion=11.0.0 -->
+    <MauiVersion Condition="'$(MauiVersion)' == ''">11.0.10</MauiVersion>
   </PropertyGroup>
 
   <ItemGroup>
