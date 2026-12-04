@@ -1,10 +1,12 @@
 # MauiPickerBug
 A minimal reproduction of a .NET MAUI `Picker` defect: **changing a Picker's `BindingContext` writes `null` back through its TwoWay `SelectedItem` binding and wipes out selections the user already made.**
 
+Reported as **[dotnet/maui#41308](https://github.com/dotnet/maui/issues/41308)**.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4.svg)](https://dotnet.microsoft.com/)
 [![MAUI 11.0.10](https://img.shields.io/badge/.NET%20MAUI-11.0.10%20still%20affected-red.svg)](https://www.nuget.org/packages/Microsoft.Maui.Controls/11.0.10)
-[![Upstream issue](https://img.shields.io/badge/dotnet%2Fmaui-%2326532-blue.svg)](https://github.com/dotnet/maui/issues/26532)
+[![Upstream issue](https://img.shields.io/badge/dotnet%2Fmaui-%2341308-blue.svg)](https://github.com/dotnet/maui/issues/41308)
 
 Written by Benjamin Day  
 Pluralsight Author | Microsoft MVP  
@@ -109,6 +111,7 @@ Tested with the unit tests and with Appium UI tests on Mac Catalyst (macOS 27 / 
 
 | Issue | Status | Notes |
 | --- | --- | --- |
+| [dotnet/maui#41308](https://github.com/dotnet/maui/issues/41308): *Picker writes null into the previous/new BindingContext's SelectedItem (TwoWay) when its BindingContext changes, wiping user selections* | **Open**, filed Dec 2026 | **The issue for this repro.** Includes the unit test, results for 10.x and 11.x, and links to this repo. |
 | [dotnet/maui#26532](https://github.com/dotnet/maui/issues/26532): *When changing BindingContext, the previously bound item can have its Picker.SelectedItem property changed!* | Closed (not planned), Oct 2026 | **The same defect.** Verified by the MAUI team on Android and Windows (MAUI 8.0 and 9.0). Closed because the reporter didn't respond to a "try the latest version" request, not because it was fixed. |
 | [dotnet/maui#25842](https://github.com/dotnet/maui/issues/25842): *Pickers Inside CollectionView get SelectedItem Cleared on Scrolling* | **Open**, .NET 12 Planning | Same root cause, triggered by CollectionView cell recycling changing the BindingContext. |
 | [dotnet/maui#25729](https://github.com/dotnet/maui/issues/25729): *Picker Selected item gets cleared in BindableLayout* | Closed (duplicate) | Reported as a regression in Microsoft.Maui.Controls 8.0.60. |
